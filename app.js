@@ -1,5 +1,6 @@
 const http = require('http');
 const https = require('https');
+const net = require('net');
 const path = require('path');
 
 const cpx = require('cpx');
@@ -129,14 +130,41 @@ if (Config.http.secure != null) {
 }
 
 // X-Forwarded-For の先頭はクライアントが自由に詐称できる。
-// 直近のリバースプロキシ（ループバック接続）が末尾に付けた実クライアント IP だけを使う。
-const isLoopbackAddress = (addr) => {
+// 信頼できるリバースプロキシ（Config.http.trustedProxies）から接続された場合のみ、
+// 末尾から信頼済みプロキシを除いた最初のアドレスを実クライアント IP として使う。
+// IPv4-mapped IPv6 (::ffff:a.b.c.d) は IPv4 として扱う
+const normalizeAddress = (addr) => {
+  const m = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(addr);
+  return m ? m[1] : addr;
+};
+const ipv4ToInt = (addr) =>
+  addr.split('.').reduce((acc, oct) => acc * 256 + Number(oct), 0);
+// "a.b.c.d", "a.b.c.d/n" または IPv6 アドレス（完全一致）を判定関数にする
+const parseTrustedProxy = (entry) => {
+  const [rawAddr, bits] = String(entry).split('/');
+  const addr = normalizeAddress(rawAddr);
+  if (net.isIPv4(addr)) {
+    const prefix = bits == null ? 32 : Number(bits);
+    if (!(Number.isInteger(prefix) && prefix >= 0 && prefix <= 32)) {
+      throw new Error(`Invalid entry in Config.http.trustedProxies: ${entry}`);
+    }
+    const mask = prefix === 0 ? 0 : (~0 << (32 - prefix)) >>> 0;
+    const base = (ipv4ToInt(addr) & mask) >>> 0;
+    return (ip) => net.isIPv4(ip) && ((ipv4ToInt(ip) & mask) >>> 0) === base;
+  }
+  if (net.isIPv6(addr) && bits == null) {
+    const lower = addr.toLowerCase();
+    return (ip) => ip.toLowerCase() === lower;
+  }
+  throw new Error(`Invalid entry in Config.http.trustedProxies: ${entry}`);
+};
+const trustedProxyMatchers = (
+  Config.http.trustedProxies || ['127.0.0.1', '::1']
+).map(parseTrustedProxy);
+const isTrustedProxy = (addr) => {
   if (!addr) return false;
-  return (
-    addr === '127.0.0.1' ||
-    addr === '::1' ||
-    addr === '::ffff:127.0.0.1'
-  );
+  const ip = normalizeAddress(addr);
+  return trustedProxyMatchers.some((match) => match(ip));
 };
 const sanitizeForwardedFor = (req) => {
   const xff = req.headers['x-forwarded-for'];
@@ -146,13 +174,15 @@ const sanitizeForwardedFor = (req) => {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-  if (!isLoopbackAddress(peer) || parts.length === 0) {
+  if (!isTrustedProxy(peer) || parts.length === 0) {
     // 直接接続、または不正な値。ソケットの実アドレスを使わせる。
     delete req.headers['x-forwarded-for'];
     return;
   }
-  // 末尾（直近プロキシが付与した実クライアント IP）のみ残す
-  req.headers['x-forwarded-for'] = parts[parts.length - 1];
+  // 末尾から信頼済みプロキシを飛ばし、最初に現れたアドレスを実クライアント IP とする
+  let i = parts.length - 1;
+  while (i > 0 && isTrustedProxy(parts[i])) i--;
+  req.headers['x-forwarded-for'] = parts[i];
 };
 
 //---- prepare client-side assets

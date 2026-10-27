@@ -14,6 +14,9 @@ module.exports =
     #  cert: ...
     #  (options passed to https.createServer())
     ###
+    # X-Forwarded-For を信頼するリバースプロキシのアドレス（IP または IPv4 CIDR）。
+    # ここに含まれない接続元からの X-Forwarded-For は無視される。
+    trustedProxies: ["127.0.0.1", "::1"]
   ws:
     ###
     connect:

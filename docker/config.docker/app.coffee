@@ -15,6 +15,11 @@ module.exports =
     #  cert: ...
     #  (options passed to https.createServer())
     ###
+    # X-Forwarded-For を信頼するリバースプロキシのアドレス（IP または IPv4 CIDR）。
+    # ここに含まれない接続元からの X-Forwarded-For は無視される。
+    # Docker では別コンテナの nginx から接続されるので、Docker ネットワークの
+    # アドレス範囲を指定する（可能なら nginx が属するネットワークのサブネットに絞る）。
+    trustedProxies: ["127.0.0.1", "::1", "172.16.0.0/12"]
   ws:
     ###
     connect:
