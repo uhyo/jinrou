@@ -251,6 +251,10 @@ module.exports.actions=(req,res,ss)->
                 delete p.ip
             delete result.quitfromtheme
             delete result.ban
+            # 覆面部屋のオーナー情報はオーナー本人にだけ返す
+            # （クライアントは room.owner.userid を参照するので空オブジェクトにする）
+            if result.blind && result.owner?.userid != req.session.userId
+                result.owner = {}
             # ふるいかどうか
             if result.made < Date.now()-Config.rooms.fresh*3600000
                 result.old=true
