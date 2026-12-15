@@ -162,20 +162,35 @@ FormType =
     optional: 'optional'
     # 任意（1回のみ）
     optionalOnce: 'optionalOnce'
-# utility for founds
+
+# Direct attacks, keyed by cause of death. Secondary deaths (werewolf2,
+# vampire2) and counterattacks do not consume attack resistance.
+# Missing flags are false. Poisoner and Cat pick a random survivor by default.
+DIRECT_ATTACKS =
+    werewolf:            {guardable: true, foxResistant: true, poisonTarget: "wolfRule"}
+    trickedWerewolf:     {foxResistant: true, poisonTarget: "wolfRule"}
+    vampire:             {guardable: true, poisonTarget: "attacker"}
+    nineTailedFox:       {guardable: true, poisonTarget: "attacker"}
+    landmineAssassinate: {guardable: true, foxResistant: true, poisonTarget: "attacker"}
+    dog:                 {}
+
 Found =
+    isDirectAttack: (found)->
+        Object::hasOwnProperty.call DIRECT_ATTACKS, found
     # whether this is a guardable werewolf attack.
     isGuardableWerewolfAttack: (found)->
-        found in ["werewolf"]
+        Found.isNormalWerewolfAttack(found) && Found.isGuardableAttack(found)
     # whether this is a guardable attack.
     isGuardableAttack:(found)->
-        found in ["vampire", "nineTailedFox", "landmineAssassinate"] || Found.isGuardableWerewolfAttack(found)
+        DIRECT_ATTACKS[found]?.guardable == true
     # whether this is a werewolf attack.
     isNormalWerewolfAttack: (found)->
         found in ["werewolf", "trickedWerewolf"]
     # whether foxes resist this attack.
     isFoxResistantAttack: (found)->
-        Found.isNormalWerewolfAttack(found) || found == "landmineAssassinate"
+        DIRECT_ATTACKS[found]?.foxResistant == true
+    poisonTarget: (found)->
+        DIRECT_ATTACKS[found]?.poisonTarget ? "random"
     # whether this is any kind of werewolf attack.
     isWerewolfAttack: (found)->
         found in ["werewolf", "werewolf2", "trickedWerewolf"]
@@ -4865,18 +4880,14 @@ class Poisoner extends Player
         super
         # 埋毒者の逆襲
         canbedead = game.players.filter (x)->!x.dead    # 生きている人たち
-        if Found.isNormalWerewolfAttack found
-            # 噛まれた場合は狼のみ
-            if game.rule.poisonwolf == "selector"
-                # 襲撃者を道連れにする
-                canbedead = canbedead.filter (x)->x.id==from
-            else
-                canbedead=canbedead.filter (x)->x.isWerewolf() && x.isAttacker()
-        else if found in ["vampire", "nineTailedFox"]
-            canbedead=canbedead.filter (x)->x.id==from
-        else if found=="landmineAssassinate"
-            # 地雷少女の襲撃では、襲撃者を道連れにする
-            canbedead=canbedead.filter (x)->x.id==from
+        target = Found.poisonTarget found
+        if target == "wolfRule" && game.rule.poisonwolf == "selector"
+            target = "attacker"
+        switch target
+            when "wolfRule"
+                canbedead = canbedead.filter (x)-> x.isWerewolf() && x.isAttacker()
+            when "attacker"
+                canbedead = canbedead.filter (x)-> x.id == from
         return if canbedead.length==0
         r=Math.floor Math.random()*canbedead.length
         pl=canbedead[r] # 被害者
@@ -14023,12 +14034,10 @@ class TrapGuarded extends Complex
                         comment: game.i18n.t "roles:Trapper.gj", {guard: guard.name, name: @name}
                     splashlog game.id,game,log
             # 反撃する
-            canbedead=[]
-            ft=game.getPlayer from
-            if found in ["vampire", "nineTailedFox", "landmineAssassinate"]
-                canbedead=game.players.filter (x)->!x.dead && x.id==from
-            else
+            if Found.isGuardableWerewolfAttack found
                 canbedead=game.players.filter (x)->!x.dead && x.isWerewolf() && x.isAttacker()
+            else
+                canbedead=game.players.filter (x)->!x.dead && x.id==from
             if canbedead.length > 0
                 r=Math.floor Math.random()*canbedead.length
                 pl=canbedead[r] # 被害者
