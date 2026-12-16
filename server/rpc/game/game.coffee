@@ -13428,20 +13428,6 @@ class Complex
     getMainJobDisp:(chemicalLeft)->@main.getMainJobDisp(chemicalLeft)
     midnightSort: 100
 
-# 霊能者の念殺護りの複合クラス - 念殺攻撃のみを防ぐ
-class GuardedByPsychic extends Complex
-    cmplType: "GuardedByPsychic"
-    checkDeathResistance:(game, found, from)->
-        guard = game.getPlayer @cmplFlag
-        unless found == "nekikill"
-            return super
-        guard.addGamelog game, "curseGuard", null, @id
-        true
-    sunrise:(game)->
-        @mcall game, @main.sunrise, game
-        @sub?.sunrise? game
-        @uncomplex game
-
     #@mainのやつを呼ぶ
     mcall:(game,method,args...)->
         if @main.isComplex()
