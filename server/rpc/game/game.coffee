@@ -3903,7 +3903,7 @@ class Hero extends Human
     sunset:(game)-> @awaken game, "count" if @shouldAwakenByCount game
     hasDeadResistance:->true
     checkDeathResistance:(game, found, from)->
-        if !@flag?.attackResisted && found in ["werewolf", "nineTailedFox", "vampire"]
+        if !@flag?.attackResisted && Found.isDirectAttack(found)
             flag = @getHeroFlag()
             flag.revealed = true
             flag.attackResisted = true
@@ -5713,30 +5713,33 @@ class ToughGuy extends Player
     type:"ToughGuy"
     hasDeadResistance:->true
     checkDeathResistance:(game, found)->
+        return false unless Found.isDirectAttack found
         if Found.isNormalWerewolfAttack found
-            # 狼の襲撃に耐える
-            unless @flag?
-                @setFlag "bitten"
             game.addGuardLog @id, AttackKind.werewolf, GuardReason.tolerance
-            return true
-        return false
+            found = "werewolf"
+        # Only the first attack determines the cause and timing of death.
+        unless @flag?
+            @setFlag {bittenBy: found}
+        true
     sunrise:(game)->
         super
-        if @flag=="bitten"
-            @setFlag "dying"   # 死にそう！
+        # Older games stored only "bitten" or "dying" for wolf attacks.
+        found = if @flag == "bitten" then "werewolf" else @flag?.bittenBy
+        if found?
+            @setFlag {dyingFrom: found}
     midnightAlways:(game)->
         # 能力無効化状態でも実行する処理
-        if @flag=="dying"
-            # 噛まれた次の夜だったら死亡
+        found = if @flag == "dying" then "werewolf" else @flag?.dyingFrom
+        if found?
             @setFlag null
             unless @dead
-                @setDead true,"werewolf"
+                @setDead true, found
 
 class Elder extends Player
     type:"Elder"
     hasDeadResistance:->true
     checkDeathResistance:(game, found, from)->
-        if (Found.isNormalWerewolfAttack(found) || Found.isNormalVampireAttack(found) || found == "nineTailedFox") && !@flag?
+        if !@flag? && Found.isDirectAttack(found)
             @setFlag "bitten"
             attacker = game.getPlayer from
             if attacker?
