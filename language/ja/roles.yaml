@@ -216,6 +216,11 @@ jobname:
   ButaOtoko: '猪男'
   Princess: 'プリンセス'
   LandmineGirl: '地雷少女'
+  FoxHunter: '殉狐者'
+  Comrade: '共闘者'
+  HeavyGuard: '重騎士'
+  Wolfmaniac: '狼かぶれ'
+  SlimeGirl: 'スライム娘'
   # Name of special subjobs.
   GameMaster: 'ゲームマスター'
   Helper: 'ヘルパー'
@@ -304,6 +309,10 @@ Guard:
   select: '{{name}}は{{target}}を護衛しました。'
   # Log of GJ
   gj: '{{guard}}が{{name}}の護衛に成功しました。'
+
+# HeavyGuard
+HeavyGuard:
+  armorBroken: '鎧が壊れました、今夜からもう護衛できません'
 
 # Poisoner
 Poisoner:
@@ -1076,6 +1085,10 @@ Duelist:
   # Become a enemy.
   become: '{{target}}は{{name}}との決闘に挑みます。'
 
+Comrade:
+  select: '{{name}}は{{target}}と共闘する運命を選びました。'
+  become: '{{target}}と{{name}}は盟友になりました。'
+
 MementoDisposer:
   select: '{{name}}は{{target}}の遺品を整理しました。'
   resultYes: '{{name}}が整理すると、{{target}}の遺品から凶器を発見しました。'
@@ -1223,6 +1236,12 @@ Enemy:
   # jobname of Enemy
   jobname: '宿敵（{{jobname}}）'
 
+SharedFoe:
+  # name for desc
+  name: '盟友'
+  # jobname of SharedFoe
+  jobname: '盟友（{{jobname}}）'
+
 LoreleiFamilia:
   name: 'ローレライのしもべ'
   jobname: 'ローレライのしもべ（{{jobname}}）'
@@ -1333,3 +1352,7 @@ LandmineGirl:
   ready: '地雷少女{{name}}は襲撃できるようになりました。'
   select: '愛されたい一心で、{{name}}は{{target}}を襲撃しました。'
   counterKilled: '{{name}}は{{target}}を襲撃し、反撃されました。'
+
+SlimeGirl:
+  result: '今日は{{names}}にスライムが付着しているようです。'
+  resultNone: '今日は誰にもスライムが付着していないようです。'

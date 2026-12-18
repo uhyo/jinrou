@@ -29,7 +29,7 @@ LOG_PEEKING_JOBS = ["NightRabbit"]
 # 村人だと思い込む役職
 HUMAN_DISP_JOBS = ["Oracle","Fate","Sleepwalker","Dreamer"]
 # 狩人仲間の役職
-GUARD_JOBS = ["Guard", "OldGuard", "Cosplayer", "WanderingGuard", "Samurai", "Trapper", "DragonKnight", "Elementaler"]
+GUARD_JOBS = ["Guard", "OldGuard", "Cosplayer", "WanderingGuard", "Samurai", "Trapper", "DragonKnight", "Elementaler", "HeavyGuard"]
 
 # 配信者が獲得できる役職
 STREAMER_AVAILABLE_JOBS = [
@@ -1697,6 +1697,7 @@ class Game
                 hunters = [
                     pl.accessByJobTypeAll("Hunter")...,
                     pl.accessByJobTypeAll("MadHunter")...,
+                    pl.accessByJobTypeAll("FoxHunter")...,
                 ]
                 if hunters.some((x)-> x.flag == "hunting" && !x.target?)
                     # まだ選択していないハンターだ
@@ -2307,7 +2308,7 @@ class Game
         # まずハンターを列挙
         hunters = []
         for pl in @players
-            hunters.push (pl.accessByJobTypeAll "Hunter")..., (pl.accessByJobTypeAll "MadHunter")...
+            hunters.push (pl.accessByJobTypeAll "Hunter")..., (pl.accessByJobTypeAll "MadHunter")..., (pl.accessByJobTypeAll "FoxHunter")...
         # 能力発動中のもののみ残す
         hunters = hunters.filter (x)-> x.flag == "hunting"
         if hunters.length == 0
@@ -2353,7 +2354,7 @@ class Game
         clearTimeout @timerid
         hunters = []
         for pl in @players
-            hunters.push (pl.accessByJobTypeAll "Hunter")..., (pl.accessByJobTypeAll "MadHunter")...
+            hunters.push (pl.accessByJobTypeAll "Hunter")..., (pl.accessByJobTypeAll "MadHunter")..., (pl.accessByJobTypeAll "FoxHunter")...
         diers = []
         for pl in hunters
             if pl.flag == "hunting"
@@ -3283,6 +3284,8 @@ class Player
             r.Complex_sub=@sub?.serialize()
             r.Complex_type=@cmplType
             r.Complex_flag=@cmplFlag
+            if @cmplType == "SharedFoe"
+                r.Complex_targetIds = (@targetIds ? []).slice()
         r
     @unserialize:(obj, game)->
         unless obj?
@@ -3306,6 +3309,8 @@ class Player
         p.norevive=!!obj.norevive   # backward compatibility
         if p.isComplex()
             p.cmplFlag=obj.Complex_flag
+            if p.cmplType == "SharedFoe"
+                p.targetIds = (obj.Complex_targetIds ? []).slice()
         p
     # 汎用関数: Complexを再構築する（chain:Complexの列（上から））
     @reconstruct:(chain, base, game)->
@@ -3319,6 +3324,8 @@ class Player
             ###
             newpl.cmplFlag=cmpl.cmplFlag
             newpl.cmplId = cmpl.cmplId
+            if cmpl.cmplType == "SharedFoe"
+                newpl.targetIds = (cmpl.targetIds ? []).slice()
             base=newpl
         base
 
@@ -4458,6 +4465,12 @@ class MindPsychic extends Psychic
 class Madman extends Player
     type:"Madman"
     team:"Werewolf"
+
+class Wolfmaniac extends Madman
+    type:"Wolfmaniac"
+    fortuneResult: FortuneResult.werewolf
+    humanCount:-> 0
+
 class Guard extends Player
     type:"Guard"
     midnightSort: 80
@@ -4510,6 +4523,23 @@ class Guard extends Player
         pl.transform game,newpl,true
         newpl.touched game,@id
         null
+
+class HeavyGuard extends Guard
+    type:"HeavyGuard"
+    sleeping:(game)-> @flag == "HeavyGuardArmorBroken" || @target?
+    job:(game,playerid)->
+        if @flag == "HeavyGuardArmorBroken"
+            return game.i18n.t "error.common.cannotUseSkillNow"
+        if playerid == @flag
+            return game.i18n.t "roles:Guard.noGuardSame"
+        super
+    checkDeathResistance:(game, found, from)->
+        if @flag != "HeavyGuardArmorBroken" && Found.isNormalWerewolfAttack found
+            @setFlag "HeavyGuardArmorBroken"
+            game.addGuardLog @id, AttackKind.werewolf, GuardReason.tolerance
+            splashlog game.id, game, {mode:"skill", to:@id, comment: game.i18n.t "roles:HeavyGuard.armorBroken"}
+            return true
+        false
 
 class Paladin extends Guard
     type:"Paladin"
@@ -6953,6 +6983,39 @@ class Trapper extends Player
         newpl.cmplFlag=@id  # 護衛元cmplFlag
         pl.transform game,newpl,true
         null
+class SlimeGirl extends Player
+    type:"SlimeGirl"
+    constructor:->
+        super
+        @flag="[]"
+    touched:(game,from)->
+        return unless Phase.isNight(game.phase)
+        return unless from?
+        fl=try
+            JSON.parse @flag || "[]"
+        catch e
+            []
+        fl.push from unless from in fl
+        @setFlag JSON.stringify fl
+    sunrise:(game)->
+        super
+        fl=try
+            JSON.parse @flag || "[]"
+        catch e
+            []
+        names=fl.map((id)->game.getPlayer id).filter((pl)->pl?).map((pl)->pl.name)
+        result=if names.length>0
+            game.i18n.t "roles:SlimeGirl.result", {names:names.join(',')}
+        else
+            game.i18n.t "roles:SlimeGirl.resultNone"
+        log=
+            mode:"skill"
+            to:@id
+            comment:result
+        splashlog game.id,game,log
+        @setFlag "[]"
+    deadsunrise:(game)->
+        @setFlag "[]"
 class WolfBoy extends Madman
     type:"WolfBoy"
     midnightSort:90
@@ -9387,7 +9450,7 @@ class Hunter extends Player
     hunterJobdone:(game)-> @flag != "hunting" || @target? || game.phase != Phase.hunter
     dying:(game, found)->
         super
-        unless found in ["gone-day", "gone-night"]
+        unless found in ["gone-day", "gone-night"] or (found == "foxsuicide" and @type == "FoxHunter")
             @target = null
             @setFlag "hunting"
     job:(game, playerid)->
@@ -9415,6 +9478,7 @@ class Hunter extends Player
                 hunters = [
                     (pl.accessByJobTypeAll "Hunter")...,
                     (pl.accessByJobTypeAll "MadHunter")...,
+                    (pl.accessByJobTypeAll "FoxHunter")...,
                 ]
                 return hunters.every (y)-> y.flag != "hunting"
             return result
@@ -9424,6 +9488,23 @@ class Hunter extends Player
 class MadHunter extends Hunter
     type:"MadHunter"
     team:"Werewolf"
+
+# 妖狐陣営のハンター
+class FoxHunter extends Hunter
+    type:"FoxHunter"
+    team:"Fox"
+    beforebury:(game)->
+        return false if @isPlayerDead game
+        # 妖狐が全員死んでいたら後追い
+        unless game.players.some((x)->!x.dead && x.isFox())
+            @die game, "foxsuicide"
+        return false
+    isPerfidiousVisible:->false
+    getVisibilityQuery:->
+        res = super
+        res.foxes = true
+        res.perfidious = true
+        res
 
 class MadCouple extends Player
     type:"MadCouple"
@@ -12208,6 +12289,79 @@ class Duelist extends Player
         game.splashjobinfo [mytop, pl]
         null
 
+class Comrade extends Player
+    type:"Comrade"
+    team:"Duel"
+    formType: FormType.required
+    constructor:->
+        super
+        @setTarget null
+    sunset:(game)->
+        unless @flag?
+            if @scapegoat
+                # 身代わりくんは共闘者にならない
+                @setFlag true
+                @setTarget ""
+            else
+                @setTarget null
+    sleeping:(game)->@flag || @target?
+    job:(game,playerid,query)->
+        if @target?
+            return game.i18n.t "error.common.alreadyUsed"
+        if @flag
+            return game.i18n.t "error.common.alreadyUsed"
+
+        pl=game.getPlayer playerid
+        unless pl?
+            return game.i18n.t "error.common.nonexistentPlayer"
+        if playerid==@id
+            return game.i18n.t "error.common.noSelectSelf"
+        if pl.scapegoat
+            return game.i18n.t "error.common.noScapegoat"
+        pl.touched game,@id
+
+        # 盟友成立前に人狼数を取得
+        wolfNumber = game.players.filter((x)->x.isWerewolf()).length
+
+        # 自分と相方以外を抽選候補にする
+        mytop = game.getPlayer @id
+        plpls = [mytop, pl]
+        candidates = game.players.filter (x)=>
+            x.id != @id && x.id != playerid
+
+        # ターゲット人数を決定
+        maxTargetNumber = Math.min wolfNumber, candidates.length
+        targetNumber = if maxTargetNumber > 0 then Math.floor(Math.random() * maxTargetNumber) + 1 else 0
+
+        # ランダム抽選
+        targets = (shuffle candidates).slice 0, targetNumber
+        targetIds = targets.map (x)->x.id
+
+        @setTarget playerid
+        @setFlag true
+
+        # 2人を盟友に変換
+        for x,i in plpls
+            newpl=Player.factory null, game, x,null,SharedFoe
+            x.transProfile newpl
+            x.transform game,newpl,true
+            newpl.cmplFlag=plpls[1-i].id
+            newpl.targetIds = targetIds.slice()
+
+        log=
+            mode:"skill"
+            to:@id
+            comment: game.i18n.t "roles:Comrade.select", {name: @name, target: pl.name}
+        splashlog game.id,game,log
+        log=
+            mode:"skill"
+            to:newpl.id
+            comment: game.i18n.t "roles:Comrade.become", {name: @name, target: pl.name}
+        splashlog game.id,game,log
+        # 2人とも更新する
+        game.splashjobinfo [mytop, pl]
+        null
+
 class MementoDisposer extends Forensic
     type:"MementoDisposer"
     midnight:(game)->
@@ -13428,19 +13582,6 @@ class Complex
     getMainJobDisp:(chemicalLeft)->@main.getMainJobDisp(chemicalLeft)
     midnightSort: 100
 
-# 霊能者の念殺護りの複合クラス - 念殺攻撃のみを防ぐ
-class GuardedByPsychic extends Complex
-    cmplType: "GuardedByPsychic"
-    checkDeathResistance:(game, found, from)->
-        guard = game.getPlayer @cmplFlag
-        unless found == "nekikill"
-            return super
-        guard.addGamelog game, "curseGuard", null, @id
-        true
-    sunrise:(game)->
-        @mcall game, @main.sunrise, game
-        @sub?.sunrise? game
-        @uncomplex game
 
     #@mainのやつを呼ぶ
     mcall:(game,method,args...)->
@@ -14911,6 +15052,48 @@ class Enemy extends Complex
         pl=game.getPlayer @cmplFlag
         return pl.dead
 
+class SharedFoe extends Complex
+    # cmplFlag: 相方のid
+    cmplType:"SharedFoe"
+    getTeam:-> "Duel"
+    getTeamDisp:-> "Duel"
+    getJobname:-> @game.i18n.t "roles:SharedFoe.jobname", {jobname: @main.getJobname()}
+    getJobDisp:-> @game.i18n.t "roles:SharedFoe.jobname", {jobname: @main.getJobDisp()}
+
+    makejobinfo:(game,result)->
+        @sub?.makejobinfo? game,result
+        @main.makejobinfo game,result
+        result.desc?.push {
+            name: game.i18n.t "roles:SharedFoe.name"
+            type:"SharedFoe"
+        }
+
+        sharedFoeInfos=[this,game.getPlayer(@cmplFlag)].filter((x)->x?.isCmplType("SharedFoe")).map (x)->
+            x.publicinfo()
+        if Array.isArray result.sharedFoes
+            result.sharedFoes=result.sharedFoes.concat sharedFoeInfos
+        else
+            result.sharedFoes=sharedFoeInfos
+
+        targetIds=@targetIds ? []
+        targets=targetIds.map (id)->game.getPlayer id
+        targets=targets.filter (pl)->pl?
+        targetInfos=targets.map (pl)->pl.publicinfo()
+        if Array.isArray result.sharedFoeTargets
+            result.sharedFoeTargets=result.sharedFoeTargets.concat targetInfos
+        else
+            result.sharedFoeTargets=targetInfos
+
+    isWinner:(game,team)->
+        unless libgame.checkAliveForJudgement(game,this)
+            return false
+        partner=game.getPlayer @cmplFlag
+        unless partner? && !partner.dead
+            return false
+        targetIds=@targetIds ? []
+        targets=targetIds.map (id)->game.getPlayer id
+        return targets.every (pl)->pl? && pl.dead
+
 #通訳されている（共鳴状態）
 class Interpreted extends Complex
     cmplType:"Interpreted"
@@ -15261,7 +15444,9 @@ jobs=
     Psychic:Psychic
     MindPsychic:MindPsychic
     Madman:Madman
+    Wolfmaniac:Wolfmaniac
     Guard:Guard
+    HeavyGuard:HeavyGuard
     Paladin:Paladin
     SuperGuard:SuperGuard
     Couple:Couple
@@ -15331,6 +15516,7 @@ jobs=
     MadDictator:MadDictator
     SeersMama:SeersMama
     Trapper:Trapper
+    SlimeGirl:SlimeGirl
     WolfBoy:WolfBoy
     Hoodlum:Hoodlum
     QuantumPlayer:QuantumPlayer
@@ -15379,6 +15565,7 @@ jobs=
     Twin:Twin
     Hunter:Hunter
     MadHunter:MadHunter
+    FoxHunter:FoxHunter
     MadCouple:MadCouple
     Emma:Emma
     EyesWolf:EyesWolf
@@ -15441,6 +15628,7 @@ jobs=
     BloodWolf:BloodWolf
     Reincarnator:Reincarnator
     Duelist:Duelist
+    Comrade:Comrade
     MementoDisposer:MementoDisposer
     Interpreter:Interpreter
     Hierarch:Hierarch
@@ -15529,6 +15717,7 @@ complexes=
     MoonPhilia:MoonPhilia
     Bonds:Bonds
     Enemy:Enemy
+    SharedFoe:SharedFoe
     Interpreted:Interpreted
     WomanAttracted:WomanAttracted
     NoGuarded:NoGuarded
@@ -15547,7 +15736,9 @@ jobStrength=
     Psychic:15
     MindPsychic:15
     Madman:10
+    Wolfmaniac:10
     Guard:23
+    HeavyGuard:23
     Paladin:20
     OldGuard:18
     SuperGuard:20
@@ -15617,6 +15808,7 @@ jobStrength=
     MadDictator:18
     SeersMama:15
     Trapper:13
+    SlimeGirl:15
     WolfBoy:11
     Hoodlum:5
     QuantumPlayer:0
@@ -15664,6 +15856,7 @@ jobStrength=
     Twin:16
     Hunter:20
     MadHunter:17
+    FoxHunter:17
     MadCouple:19
     Emma:17
     EyesWolf:70
@@ -15723,6 +15916,7 @@ jobStrength=
     BloodWolf:46
     Reincarnator:15
     Duelist:18
+    Comrade:18
     MementoDisposer:13
     Interpreter:15
     Hierarch:11
@@ -16189,6 +16383,10 @@ module.exports.actions=(req,res,ss)->
                         joblist.category_Werewolf=1
                         frees--
 
+
+                # 妖狐がいない配役では狐ハンターを出さない
+                if Shared.game.categories.Fox.every((j)-> joblist[j]==0)
+                    exceptions.push "FoxHunter"
 
                 if safety.jingais || safety.jobs
                     # 狐が誰も居ないときは背徳は出ない
