@@ -292,6 +292,7 @@ foundDetail:
   situation: '{{name}}の死因は{{detail}}でした。'
 
   nineTailedFox: '九尾の狐の襲撃'
+  doomsdayYandere: '✝昇天✝'
   landmineAssassinate: '✝昇天✝'
 # Result of Game
 judge:
@@ -309,6 +310,7 @@ judge:
   raven: '村は鴉に支配されました。'
   hooligan: '村は暴徒によって破壊し尽くされました。'
   lorelei: 'ローレライが村人を魅了し、すべて渦の中に消えていった……'
+  doomsdayYandere: 'こんな世界……滅んでしまえばいい！ 終末ヤンデレが村を滅ぼしました。'
   draw: '引き分けになりました。'
   scapegoat: '村は身代わりくんに支配されました。'
   spaceWerewolf:
