@@ -120,6 +120,8 @@ jobname:
   Raven: '鴉'
   DecoyWolf: '囮狼'
   LunaticLover: '狂愛者'
+  DoomsdayYandere: '終末ヤンデレ'
+  DoomsdayYandereAttack: '終末ヤンデレ'
   Hooligan: '暴徒'
   HooliganAttacker: '暴動者'
   HooliganGuard: '警備員'
@@ -765,6 +767,7 @@ Emma:
   result:
     # killed by werewolf
     werewolf: '{{name}}は人狼の餌食になったようです。'
+    doomsdayYandere: '{{name}}は終末ヤンデレに殺されたようです。'
     # killed with poison
     poison: '{{name}}は毒に冒されたようです。'
     # Killed by QueenSpectator
@@ -878,6 +881,12 @@ DecoyWolf:
 LunaticLover:
   # Select a target of lunatic love.
   select: '{{name}}は{{target}}を狂愛の対象に選びました。'
+
+DoomsdayYandere:
+  select: '{{name}}は{{target}}だけを愛し抜くと心に決めました。'
+  awaken: '愛する人を失った{{name}}は、世界を滅ぼすことを決意しました。'
+  awakenPublic: '愛する人を失った終末ヤンデレは、世界を滅ぼすことを決意しました。'
+  attack: '{{name}}は{{target}}を襲撃することにしました。'
 
 Hooligan:
   # Select a new member of hooligan.
