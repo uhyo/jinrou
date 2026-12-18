@@ -111,6 +111,11 @@ jobname:
   Emma: "閻魔"
   Owlman: "夜梟"
   EyesWolf: "瞳狼"
+  FoxHunter: '殉狐者'
+  Comrade: '共鬥者'
+  HeavyGuard: '重騎士'
+  Wolfmaniac: '狼人迷'
+  SlimeGirl: '史萊姆娘'
   GameMaster: "遊戲GM"
   Helper: "助手"
   Waiting: "等待中"
@@ -166,6 +171,10 @@ Guard:
   select: "{{name}} 對 {{target}} 護衛。"
   # Log of GJ
   gj: "{{guard}} 對 {{name}} 的護衛成功了。"
+
+# HeavyGuard
+HeavyGuard:
+  armorBroken: "鎧甲已損壞，從今晚起無法再進行護衛。"
 
 # TinyFox
 TinyFox:
@@ -681,6 +690,15 @@ EyesWolf:
     # Guard by a trap
     trap: "{{name}} 的襲擊被陷阱阻止了。"
 
+Comrade:
+  select: "{{name}}選擇{{target}}作為共鬥者。"
+  become: "{{target}}與{{name}}成為盟友。"
+
+SlimeGirl:
+  result: '今天似乎有史萊姆附著在{{names}}身上。'
+  resultNone: '今天似乎沒有人沾上史萊姆。'
+
+
 
 
 GameMaster:
@@ -715,6 +733,10 @@ Friend:
   name: "戀人"
   # jobname of Friend
   jobname: "$t(roles:Friend.name)（{{jobname}}）"
+
+SharedFoe:
+  name: "盟友"
+  jobname: "$t(roles:SharedFoe.name)（{{jobname}}）"
 
 CultMember:
   # name for desc

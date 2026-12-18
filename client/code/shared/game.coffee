@@ -2,7 +2,7 @@ Shared=
     game:exports
 
 # 身代わりセーフティありのときの除外役職一覧
-exports.SAFETY_EXCLUDED_JOBS = SAFETY_EXCLUDED_JOBS = ["QueenSpectator","Princess","Spy2","Poisoner","Cat","Cupid","BloodyMary","Noble", "Lover", "Twin","Hunter","MadHunter","Idol","SnowLover","Raven","LunaticLover","HooliganGuard","HooliganAttacker","SantaClaus","Hanami","Duelist","Hero","Elder"]
+exports.SAFETY_EXCLUDED_JOBS = SAFETY_EXCLUDED_JOBS = ["QueenSpectator","Princess","Spy2","Poisoner","Cat","Cupid","BloodyMary","Noble", "Lover", "Twin","Hunter","MadHunter","FoxHunter","Idol","SnowLover","Raven","LunaticLover","HooliganGuard","HooliganAttacker","SantaClaus","Hanami","Duelist","Comrade","Hero","Elder"]
 # ------ 役職一覧
 # 基本役職
 exports.jobs=["Human","Werewolf","Diviner","Psychic","Madman","Guard","Couple","Fox",
@@ -109,6 +109,7 @@ exports.jobs=["Human","Werewolf","Diviner","Psychic","Madman","Guard","Couple","
 "Synesthete","Streamer","RemoteWorker","Disguised","Acrobat","Hanami",
 "ResidualHaunting",
 "OldGuard","FoxMatchmaker","LandmineGirl",
+"FoxHunter","Comrade","HeavyGuard","Wolfmaniac","SlimeGirl",
 # 希望ヶ峰学園心理学科
 "SuperDiviner","SuperGuard","SuperFox"
 ]
@@ -123,20 +124,20 @@ exports.hiddenJobs = [
 exports.nonhumans=["Werewolf","Fox","BigWolf","TinyFox","WolfDiviner","MadWolf","Devil","Vampire","LoneWolf","WolfCub","GreedyWolf","FascinatingWolf","SolitudeWolf","ToughWolf","ThreateningWolf","CautiousWolf","CraftyWolf","EyesWolf","TongueWolf","XianFox","DecoyWolf","Dracula","AbsoluteWolf","NightRabbit","CurseWolf","IntuitionWolf","Lorelei","SealWolf","CynthiaWolf","Trickster","NetherWolf","DarkWolf","BloodWolf","VariationFox","Actress","SpaceWerewolfImposter","HimeFox","NineTailedFox","SuperFox","DoubleHeadedWolf","SuperWerewolf","LastStandWolf","FoxMatchmaker"]
 
 # 黒が出る人
-exports.blacks=["Werewolf","WolfDiviner","MadWolf","Lycan","LoneWolf","WolfCub","Dog","GreedyWolf","FascinatingWolf","SolitudeWolf","ToughWolf","ThreateningWolf","MadDog","CraftyWolf","Cosplayer","EyesWolf","TongueWolf","DecoyWolf","AbsoluteWolf","CurseWolf","IntuitionWolf","SealWolf","CynthiaWolf","NetherWolf","DarkWolf","BloodWolf","SpaceWerewolfImposter","DoubleHeadedWolf","SuperWerewolf","LastStandWolf"]
+exports.blacks=["Werewolf","WolfDiviner","MadWolf","Lycan","LoneWolf","WolfCub","Dog","GreedyWolf","FascinatingWolf","SolitudeWolf","ToughWolf","ThreateningWolf","MadDog","CraftyWolf","Cosplayer","EyesWolf","TongueWolf","DecoyWolf","AbsoluteWolf","CurseWolf","IntuitionWolf","SealWolf","CynthiaWolf","NetherWolf","DarkWolf","BloodWolf","SpaceWerewolfImposter","DoubleHeadedWolf","SuperWerewolf","LastStandWolf","Wolfmaniac"]
 
 # チームたち
 exports.teams=teams=
-    Human:["Human","Diviner","Psychic","Guard","Couple","Poisoner","ToughGuy","Noble","Slave","Magician","Fugitive","Merchant","QueenSpectator","MadWolf","Liar","Light","Cursed","ApprenticeSeer","Diseased","Spellcaster","Lycan","Priest","Prince","PI","Cat","Witch","Oldman","OccultMania","Dog","Dictator","SeersMama","Trapper","RedHood","Counselor","Miko","HolyMarked","WanderingGuard","TroubleMaker","FrankensteinsMonster","BloodyMary","King","SantaClaus","Phantom","DrawGirl","Pyrotechnist","Baker","SpiritPossessed","GotChocolate","Forensic","Cosplayer","TinyGhost","Ninja","Twin","Hunter","Emma","Idol","HomeComer","Illusionist","DragonKnight","Samurai","Elementaler","Poet","Sacrifice","Oracle","GachaAddicted","Fate","Synesthete","Reindeer","Streamer","Tarzan","Hitokotonushinokami","RemoteWorker","Gambler","Sleepwalker","Disguised","Saint","SpaceWerewolfCrew","SpaceWerewolfObserver","SpaceWerewolfGuard","Hanami","Reincarnator","MementoDisposer","Interpreter","Dreamer","Assassin","StraySheep","Secretary","HouseKeeper","DarkPsychic","Itako","MumouDiviner","SuperDiviner","SuperGuard","MindPsychic","Paladin","OldGuard","Elder","Princess","MagicalGirl","Hero"]
-    Werewolf:["Werewolf","Madman","BigWolf","Fanatic","HearMadman","Spy","WolfDiviner","Spy2","Sorcerer","LoneWolf","MinionSelector","WolfCub","WhisperingMad","WolfBoy","GreedyWolf","FascinatingWolf","SolitudeWolf","ToughWolf","ThreateningWolf","ObstructiveMad","PsychoKiller","CautiousWolf","Bomber","Ushinotokimairi","MadDog","Hypnotist","CraftyWolf","Pumpkin","MadScientist","MadHunter","MadCouple","EyesWolf","TongueWolf","BlackCat","LurkingMad","DecoyWolf","Satori","AbsoluteWolf","QueenOfNight","CurseWolf","IntuitionWolf","Faker","SealWolf","CynthiaWolf","NetherWolf","DarkWolf","SpaceWerewolfImposter","Acrobat","BloodWolf","Shadow","AttractiveWoman","DestroyCraziest","RainyBoy","MadDictator","DoubleHeadedWolf","SuperWerewolf","LastStandWolf","WerewolfDescendant","LandmineGirl"]
-    Fox:["Fox","TinyFox","Immoral","Blasphemy","XianFox","NightRabbit","Trickster","VariationFox","Actress","HimeFox","NineTailedFox","SuperFox","Perfidious","Heretic","FoxMatchmaker"]
+    Human:["Human","Diviner","Psychic","Guard","Couple","Poisoner","ToughGuy","Noble","Slave","Magician","Fugitive","Merchant","QueenSpectator","MadWolf","Liar","Light","Cursed","ApprenticeSeer","Diseased","Spellcaster","Lycan","Priest","Prince","PI","Cat","Witch","Oldman","OccultMania","Dog","Dictator","SeersMama","Trapper","RedHood","Counselor","Miko","HolyMarked","WanderingGuard","TroubleMaker","FrankensteinsMonster","BloodyMary","King","SantaClaus","Phantom","DrawGirl","Pyrotechnist","Baker","SpiritPossessed","GotChocolate","Forensic","Cosplayer","TinyGhost","Ninja","Twin","Hunter","Emma","Idol","HomeComer","Illusionist","DragonKnight","Samurai","Elementaler","Poet","Sacrifice","Oracle","GachaAddicted","Fate","Synesthete","Reindeer","Streamer","Tarzan","Hitokotonushinokami","RemoteWorker","Gambler","Sleepwalker","Disguised","Saint","SpaceWerewolfCrew","SpaceWerewolfObserver","SpaceWerewolfGuard","Hanami","Reincarnator","MementoDisposer","Interpreter","Dreamer","Assassin","StraySheep","Secretary","HouseKeeper","DarkPsychic","Itako","MumouDiviner","SuperDiviner","SuperGuard","MindPsychic","Paladin","OldGuard","Elder","Princess","MagicalGirl","Hero","HeavyGuard","SlimeGirl"]
+    Werewolf:["Werewolf","Madman","BigWolf","Fanatic","HearMadman","Spy","WolfDiviner","Spy2","Sorcerer","LoneWolf","MinionSelector","WolfCub","WhisperingMad","WolfBoy","GreedyWolf","FascinatingWolf","SolitudeWolf","ToughWolf","ThreateningWolf","ObstructiveMad","PsychoKiller","CautiousWolf","Bomber","Ushinotokimairi","MadDog","Hypnotist","CraftyWolf","Pumpkin","MadScientist","MadHunter","MadCouple","EyesWolf","TongueWolf","BlackCat","LurkingMad","DecoyWolf","Satori","AbsoluteWolf","QueenOfNight","CurseWolf","IntuitionWolf","Faker","SealWolf","CynthiaWolf","NetherWolf","DarkWolf","SpaceWerewolfImposter","Acrobat","BloodWolf","Shadow","AttractiveWoman","DestroyCraziest","RainyBoy","MadDictator","DoubleHeadedWolf","SuperWerewolf","LastStandWolf","WerewolfDescendant","LandmineGirl","Wolfmaniac"]
+    Fox:["Fox","TinyFox","Immoral","FoxHunter","Blasphemy","XianFox","NightRabbit","Trickster","VariationFox","Actress","HimeFox","NineTailedFox","SuperFox","Perfidious","Heretic","FoxMatchmaker"]
     Devil:["Devil"]
     Friend:["Cupid","Lover","BadLady","Patissiere","SnowLover","LunaticLover","FoxMatchmaker"]
     Vampire:["Vampire","Dracula","VampireClan"]
     Cult:["CultLeader","Hierarch"]
     Raven:["Raven","Ascetic"]
     Hooligan:["Hooligan", "HooliganAttacker"]
-    Duel:["Duelist"]
+    Duel:["Duelist","Comrade"]
     Lorelei:["Lorelei"]
     Others:["Bat","Stalker","Doppleganger","Copier","Tanner","Teruteru","Thief","Hoodlum","QuantumPlayer","Shishimai","HooliganGuard","Amanojaku","DarkClown","DualPersonality","Oni","GoldOni","FrontOni","BackOni","ResidualHaunting","ButaOtoko"],
     Neet:["Neet"]
@@ -146,11 +147,11 @@ exports.categories=
     Human: teams.Human.filter((x)->
         not (x in ["GotChocolate", "Phantom", "OccultMania", "Cursed", "BloodyMary","Dreamer","Listener","SpaceWerewolfCrew","SpaceWerewolfObserver","SpaceWerewolfGuard"]))
     Werewolf:["Werewolf","BigWolf","WolfDiviner","LoneWolf","WolfCub","GreedyWolf","FascinatingWolf","SolitudeWolf","ToughWolf","ThreateningWolf","CautiousWolf","CraftyWolf","EyesWolf","TongueWolf","DecoyWolf","AbsoluteWolf","CurseWolf","IntuitionWolf","SealWolf","CynthiaWolf","NetherWolf","DarkWolf","BloodWolf","DoubleHeadedWolf","SuperWerewolf","LastStandWolf"]
-    Madman:["Madman","Fanatic","HearMadman","Spy","Spy2","Sorcerer","WhisperingMad","WolfBoy","ObstructiveMad","PsychoKiller","Bomber","Ushinotokimairi","MadDog","Hypnotist","Pumpkin","MadScientist","MadHunter","MadCouple","BlackCat","LurkingMad","Satori","QueenOfNight","Faker","Acrobat","Shadow","AttractiveWoman","DestroyCraziest","RainyBoy","WerewolfDescendant","MadDictator","LandmineGirl"]
+    Madman:["Madman","Fanatic","HearMadman","Spy","Spy2","Sorcerer","WhisperingMad","WolfBoy","ObstructiveMad","PsychoKiller","Bomber","Ushinotokimairi","MadDog","Hypnotist","Pumpkin","MadScientist","MadHunter","MadCouple","BlackCat","LurkingMad","Satori","QueenOfNight","Faker","Acrobat","Shadow","AttractiveWoman","DestroyCraziest","RainyBoy","WerewolfDescendant","MadDictator","LandmineGirl","Wolfmaniac"]
     Fox:["Fox","TinyFox","XianFox","NightRabbit","Trickster","VariationFox","Actress","HimeFox","NineTailedFox","SuperFox","FoxMatchmaker"]
-    Immoral:["Immoral","Blasphemy","Perfidious","Heretic"]
+    Immoral:["Immoral","Blasphemy","Perfidious","Heretic","FoxHunter"]
     # sort by teams （恋人陣営、単独陣営、その他、変化系その他、変化系村人陣営）
-    Others:["Cupid","Lover","BadLady","Patissiere","SnowLover","LunaticLover","Devil","CultLeader","Hierarch","Vampire","Dracula","VampireClan","Raven","Ascetic","Hooligan","Lorelei","Bat","Tanner","Teruteru","Hoodlum","Shishimai","Amanojaku","DarkClown","Oni","GoldOni","Duelist","FrontOni","BackOni","ResidualHaunting","ButaOtoko"]
+    Others:["Cupid","Lover","BadLady","Patissiere","SnowLover","LunaticLover","Devil","CultLeader","Hierarch","Vampire","Dracula","VampireClan","Raven","Ascetic","Hooligan","Lorelei","Bat","Tanner","Teruteru","Hoodlum","Shishimai","Amanojaku","DarkClown","Oni","GoldOni","Duelist","FrontOni","BackOni","ResidualHaunting","ButaOtoko","Comrade"]
     Switching:["Stalker","Copier","Doppleganger","DualPersonality","OccultMania","Cursed","BloodyMary","Phantom","Thief","Dreamer"]
     # Special category for "no category"
     None:[
@@ -171,7 +172,7 @@ exports.gachaData =
         "TinyGhost", "Twin", "Sleepwalker", "Disguised", "Hanami"]
     2: ["Diviner", "Psychic", "Guard", "Magician", "ToughGuy", "ApprenticeSeer",
         "Diseased", "Dog", "SeersMama", "DrawGirl", "Cosplayer","Reindeer", "Tarzan",
-        "RemoteWorker", "Dreamer", "StraySheep", "DarkPsychic"
+        "RemoteWorker", "Dreamer", "StraySheep", "DarkPsychic", "SlimeGirl"
     ]
     3: ["Fugitive", "Cursed", "Spellcaster", "Prince", "PI", "OccultMania",
         "RedHood", "WanderingGuard", "Phantom", "Pyrotechnist", "Forensic",
@@ -184,7 +185,7 @@ exports.gachaData =
         "SantaClaus", "Baker", "SpiritPossessed", "Hunter", "Idol", "Elementaler","Fate",
         "Synesthete", "Streamer", "Reincarnator", "Interpreter", "Assassin","Secretary","Itako"]
     5: ["QueenSpectator", "MadWolf", "Priest", "Trapper", "Counselor", "BloodyMary", "King",
-        "Illusionist", "DragonKnight"]
+        "Illusionist", "DragonKnight", "HeavyGuard"]
     6: ["Neet", "Helper", "Watching"]
 
 # 役職ルールたち 役職人数一覧を返す（Humanは向こうで補完）
@@ -971,6 +972,10 @@ exports.jobinfo=
             color:"#ff66cc"
         Hero:
             color:"#d9a520"
+        HeavyGuard:
+            color:"#667788"
+        SlimeGirl:
+            color:"#66CCFF"
 
     Werewolf:
         color:"#DD0000"
@@ -1094,6 +1099,8 @@ exports.jobinfo=
             color:"#8f7dcf"
         LandmineGirl:
             color:"#d9898d"
+        Wolfmaniac:
+            color:"#A80000"
 
     Fox:
         color:"#934293"
@@ -1103,6 +1110,8 @@ exports.jobinfo=
             color:"#dd81f0"
         Immoral:
             color:"#5c2f5c"
+        FoxHunter:
+            color:"#8052A8"
         Blasphemy:
             color:"#802060"
         XianFox:
@@ -1174,6 +1183,8 @@ exports.jobinfo=
         color: "#ccaaac"
         Duelist:
             color: "#bbaa22"
+        Comrade:
+            color: "#d9d948"
     Lorelei:
         color: "#b51b70"
         Lorelei:
@@ -1797,7 +1808,7 @@ exports.new_rules=[
             id: 'hunter'
             visible:(rule)->
                 return true if isAllJobsMode rule
-                return rule.jobNumbers.Hunter > 0 || rule.jobNumbers.MadHunter > 0
+                return rule.jobNumbers.Hunter > 0 || rule.jobNumbers.MadHunter > 0 || rule.jobNumbers.FoxHunter > 0
         items:[
             {
                 type: 'item'
@@ -1988,6 +1999,12 @@ exports.jobinfos=[
     }
     {
         name:"enemies"
+    }
+    {
+        name:"sharedFoes"
+    }
+    {
+        name:"sharedFoeTargets"
     }
 ]
 
