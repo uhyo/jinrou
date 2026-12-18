@@ -71,6 +71,7 @@ error:
     playerNotEnough: '人数が少なすぎるので開始できません。身代わりくんを含めて{{count}}人必要です。'
     # Too many for quantum werewolf.
     tooManyQuantum: '人数が多すぎます。量子人狼では人数を{{count}}人以下にしてください。'
+    quantumFoxPlayerCount: '量子人狼（妖狐）では人数を6人以上12人以下にしてください。'
     # Chemical werewolf is not available under this rule.
     noChemical: 'このルールでケミカル人狼はできません。'
     # unknown casting name is given
