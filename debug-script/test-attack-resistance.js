@@ -41,8 +41,9 @@ function protectedHuman(type) {
 }
 
 const wolves = ['werewolf', 'trickedWerewolf'];
-const others = ['vampire', 'nineTailedFox', 'landmineAssassinate'];
-const attacks = [...wolves, ...others, 'dog'];
+const attackerTargeted = ['vampire', 'landmineAssassinate', 'doomsdayYandere'];
+const guardableNonWolf = [...attackerTargeted, 'nineTailedFox'];
+const attacks = [...wolves, ...guardableNonWolf, 'dog'];
 const indirect = ['werewolf2', 'vampire2', 'trap', 'poison', 'punish', 'gmpunish'];
 
 function checkInteractions() {
@@ -52,13 +53,13 @@ function checkInteractions() {
     fox.die(game, found, attacker.id);
     assert.equal(fox.dead, ![...wolves, 'landmineAssassinate'].includes(found), found);
     guarded.die(game, found, attacker.id);
-    assert.equal(guarded.dead, !['werewolf', ...others].includes(found), found);
+    assert.equal(guarded.dead, !['werewolf', ...guardableNonWolf].includes(found), found);
     assert.equal(wolf.found === 'trap', found === 'werewolf', found);
-    assert.equal(attacker.found === 'trap', others.includes(found), found);
+    assert.equal(attacker.found === 'trap', guardableNonWolf.includes(found), found);
   }
 
   for (const role of ['Poisoner', 'Cat']) {
-    for (const found of [...wolves, ...others]) {
+    for (const found of [...wolves, ...attackerTargeted]) {
       for (const rule of ['selector', '']) {
         // Use distinct players to distinguish the source from a random attacking wolf.
         const game = room(role, 'Human', 'Werewolf');
@@ -70,7 +71,14 @@ function checkInteractions() {
         assert.equal(source.dead, !hitWolf, found);
       }
     }
-    for (const found of ['dog', 'gmpunish', 'punish']) {
+    for (const found of ['nineTailedFox', 'gmpunish']) {
+      const game = room(role, 'Human', 'Werewolf');
+      const [victim, source, wolf] = game.players;
+      victim.die(game, found, source.id);
+      assert.equal(victim.dead, true, found);
+      assert.equal(source.dead || wolf.dead, false, found + ' must not trigger revenge');
+    }
+    for (const found of ['dog', 'punish']) {
       const game = room(role, 'Human');
       game.players[0].die(game, found);
       assert.equal(game.players[1].found, 'poison', found);
@@ -117,11 +125,19 @@ function checkResistance() {
   }
 
   for (const flag of ['bitten', 'dying']) {
-    const game = room({ type: 'ToughGuy', flag });
-    const [player] = game.players;
-    if (flag === 'bitten') player.sunrise(game);
-    player.midnightAlways(game);
-    assert.equal(player.found, 'werewolf', 'legacy flag ' + flag);
+    // A saved complex role also has a copy of its main role's flag.
+    const game = room({ type: 'ToughGuy', flag }, {
+      type: 'Complex',
+      Complex_type: 'Friend',
+      Complex_main: { type: 'ToughGuy', dead: false, flag },
+      flag,
+    });
+    for (const player of game.players) {
+      if (flag === 'bitten') player.sunrise(game);
+      player.midnightAlways(game, 100);
+      assert.equal(player.found, 'werewolf', 'legacy flag ' + flag);
+      assert.equal(player.flag, null);
+    }
   }
 
   const game = room('ToughGuy');
@@ -131,6 +147,17 @@ function checkResistance() {
   player.die(game, 'punish');
   player.midnightAlways(game);
   assert.equal(player.found, 'punish');
+}
+
+function checkYandereAttack() {
+  const game = room('DoomsdayYandere', 'ToughGuy');
+  const [attacker, target] = game.players;
+  attacker.setFlag({ awakened: true, attack: target.id, attackDay: game.day });
+  attacker.midnight(game);
+  assert.equal(target.dead, false);
+  target.sunrise(game);
+  target.midnightAlways(game);
+  assert.equal(target.found, 'doomsdayYandere');
 }
 
 function checkRedirectAfterAwakening() {
@@ -152,6 +179,7 @@ function checkRedirectAfterAwakening() {
 setTimeout(() => assert.fail('Timed out loading translations'), 15000);
 require('../server/libs/i18n.coffee').addResourceLoadCallback(() => {
   checkResistance();
+  checkYandereAttack();
   checkInteractions();
   checkRedirectAfterAwakening();
   console.log('Attack interaction and resistance checks passed.');
