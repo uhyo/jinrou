@@ -231,6 +231,7 @@ log:
     # Human column.
     Human: '人間'
     Werewolf: '人狼'
+    Fox: '妖狐'
     dead: '死亡'
     MumouDiviner: '無謀な占い師'
   # 独り言

@@ -47,6 +47,10 @@ exports.start=->
                         rule:null
                     }
                     {
+                        name:"量子人狼（妖狐）"
+                        rule:null
+                    }
+                    {
                         name:"エンドレス闇鍋"
                         rule:null
                     }
