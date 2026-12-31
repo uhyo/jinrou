@@ -85,7 +85,9 @@ export type RolePeersInfo = Partial<
     | 'loreleis'
     | 'bonds'
     | 'targets'
+    | 'sharedFoeTargets'
     | 'enemies'
+    | 'sharedFoes'
     | 'spaceWerewolfImposters',
     PublicPlayerInfo[]
   >

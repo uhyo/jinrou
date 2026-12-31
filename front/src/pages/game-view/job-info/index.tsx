@@ -47,7 +47,9 @@ const peers: Array<keyof RolePeersInfo> = allElements<keyof RolePeersInfo>()([
   'loreleis',
   'bonds',
   'targets',
+  'sharedFoeTargets',
   'enemies',
+  'sharedFoes',
   'spaceWerewolfImposters',
 ]);
 /**
