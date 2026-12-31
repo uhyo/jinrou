@@ -52,6 +52,9 @@ To build the docker image for jinrou, run `docker build .` in the project direct
 === docker-compose ===
 To run jinrou in an isolated environment using docker-compose, enther `docker` directory and run `docker-compose up --build`. This starts the jinrou docker image along with mongodb and redis Docker containers. The `docker/config.docker` directory contains a config file for running jinrou in this environment.
 
+=== running behind a reverse proxy ===
+`X-Forwarded-For` is only honored when the connection comes from an address listed in `http.trustedProxies` of `config/app.coffee` (IP addresses or IPv4 CIDRs). The default is loopback only, which suits a proxy on the same host. If the proxy runs in another Docker container, add the subnet of the Docker network; otherwise all users appear to have the proxy's IP address, which affects IP bans.
+
 == jobs ==
 全80種くらい?
 
