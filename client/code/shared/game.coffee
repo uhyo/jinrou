@@ -764,6 +764,8 @@ exports.makeTeamColors = ->
     result = {}
     for team, obj of Shared.game.jobinfo
         result[team] = obj.color
+    # 覚醒後だけ独立するため、配役時の集計は恋人陣営のまま。
+    result.DoomsdayYandere = Shared.game.jobinfo.Friend.DoomsdayYandere.color
     result
 
 

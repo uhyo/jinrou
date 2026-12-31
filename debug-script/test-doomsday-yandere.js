@@ -75,14 +75,17 @@ assert(shared.jobs.includes('DoomsdayYandere'));
 assert(shared.SAFETY_EXCLUDED_JOBS.includes('DoomsdayYandere'));
 assert(shared.teams.Friend.includes('DoomsdayYandere'));
 assert(shared.jobinfo.Friend.DoomsdayYandere);
+assert.strictEqual(shared.makeTeamColors().DoomsdayYandere, shared.jobinfo.Friend.DoomsdayYandere.color);
 for (const type of shared.nonhumans) {
   const g = game(), actor = awakened(g);
   player(g, type);
   assert.strictEqual(actor.canWinAfterAwakening(g), false, type + ' must block victory');
 }
 for (const [types, winner] of [
-  [[], 'Friend'], [['Human'], 'Friend'], [['Madman'], 'Friend'],
-  [['Human', 'RemoteWorker'], 'Friend'], [['Human', 'Madman'], null],
+  [[], 'DoomsdayYandere'], [['Human'], 'DoomsdayYandere'], [['Madman'], 'DoomsdayYandere'],
+  [['Human', 'RemoteWorker'], 'DoomsdayYandere'], [['Human', 'Madman'], null],
+  [['DoomsdayYandere', 'DarkClown'], null], [['DarkClown', 'Werewolf'], 'Human'],
+  [['DarkClown', 'Fox'], 'Fox'],
   [['Devil'], null], [['Lorelei'], 'Lorelei'], [['Fox'], 'Fox'],
   [['DoomsdayYandere'], null], [['Werewolf'], 'Werewolf'],
 ]) {
@@ -90,7 +93,7 @@ for (const [types, winner] of [
   for (const type of types) type === 'DoomsdayYandere' ? awakened(g) : player(g, type);
   assert.strictEqual(g.judge(), winner !== null, types.join('+') + ': game ends');
   assert.strictEqual(g.winner, winner, types.join('+') + ': global winner');
-  assert.strictEqual(actor.winner, winner === null ? null : winner === 'Friend');
+  assert.strictEqual(actor.winner, winner === null ? null : winner === 'DoomsdayYandere');
 }
 {
   const g = game(), actor = awakened(g), human = player(g, 'Human');
@@ -98,16 +101,27 @@ for (const [types, winner] of [
   wrap(g, human, 'Chemical', devil);
   assert.strictEqual(actor.canWinAfterAwakening(g), false, 'Second Chemical slot blocks');
 }
-for (const type of ['Human', 'Madman']) {
+for (const [type, team, winner, wolves] of [
+  ['Human', 'DoomsdayYandere', 'DoomsdayYandere', 1],
+  ['Madman', 'DoomsdayYandere', 'DoomsdayYandere', 1],
+  ['Werewolf', 'DoomsdayYandere', 'DoomsdayYandere', 2],
+  ['Lorelei', 'Lorelei', 'Lorelei', 1],
+  ['Cupid', 'DoomsdayYandere', 'DoomsdayYandere', 1],
+  ['Fox', 'DoomsdayYandere', 'Fox', 0],
+  ['Vampire', 'DoomsdayYandere', 'Vampire', 0],
+  ['Dracula', 'DoomsdayYandere', 'Vampire', 0],
+]) {
   for (const secondSlot of [false, true]) {
     const g = game();
     const main = secondSlot ? player(g, type) : awakened(g);
     const sub = context.Player.factory(secondSlot ? 'DoomsdayYandere' : type, g);
     if (secondSlot) sub.setFlag({ beloved: 'dead-beloved', awakened: true });
     const chemical = wrap(g, main, 'Chemical', sub);
-    assert.strictEqual(chemical.werewolfCount(), 1, 'Chemical retains awakened wolf count');
+    assert.strictEqual(chemical.werewolfCount(), wolves, type + ': wolf count');
+    assert.strictEqual(chemical.getTeam(), team, type + ': personal team');
     assert.strictEqual(g.judge(), true);
-    assert.strictEqual(g.winner, 'Friend');
+    assert.strictEqual(g.winner, winner, type + ': global winner');
+    assert.strictEqual(chemical.winner, team === winner, type + ': personal result');
   }
 }
 {
@@ -125,13 +139,15 @@ for (const type of ['Human', 'Madman']) {
   devil.setDead(true, 'werewolf');
   player(g, 'Madman');
   assert.strictEqual(g.judge(), true);
-  assert.strictEqual(g.winner, 'Friend', 'Dead nonhumans do not block');
+  assert.strictEqual(g.winner, 'DoomsdayYandere', 'Dead nonhumans do not block');
   assert.strictEqual(actor.winner, true);
 }
 for (const [types, winner] of [
   [[], 'Draw'], [['Human'], 'Human'], [['Werewolf'], 'Werewolf'],
   [['Werewolf', 'Human', 'Human'], null], [['Human', 'DarkClown'], 'Werewolf'],
   [['Fox', 'Human'], 'Fox'], [['Vampire', 'Human'], 'Vampire'],
+  [['Werewolf', 'DarkClown'], 'Human'], [['LoneWolf', 'DarkClown'], 'Human'],
+  [['LoneWolf', 'Human'], 'LoneWolf'],
 ]) {
   const g = game();
   types.forEach(type => player(g, type));
@@ -139,9 +155,20 @@ for (const [types, winner] of [
   assert.strictEqual(g.winner, winner, 'Existing faction winner is preserved');
 }
 
-// Ordinary lovers retain their pairing, victory, and suicide rules.
+// The clown survives and shares the win, but Cupid does not inherit it.
 {
+  const g = game(), actor = awakened(g), clown = player(g, 'DarkClown'), cupid = player(g, 'Cupid');
+  cupid.setDead(true, 'punish');
+  assert.strictEqual(g.judge(), true);
+  assert.strictEqual(g.winner, 'DoomsdayYandere');
+  assert.deepStrictEqual([actor.winner, clown.winner, cupid.winner], [true, true, false]);
+  assert(g.logsaver.logs.some(log => log.finished && log.comment.includes('終末ヤンデレ勝利')));
+}
+
+// Ordinary lovers retain their pairing, victory, and suicide rules.
+for (const loversWin of [true, false]) {
   const g = game(), actor = awakened(g), main = player(g, 'Human'), partner = player(g, 'RemoteWorker');
+  if (loversWin) g.rule.friendsjudge = 'alive';
   const left = wrap(g, main, 'Friend'), right = wrap(g, partner, 'Friend');
   left.cmplFlag = right.id;
   right.cmplFlag = left.id;
@@ -149,11 +176,11 @@ for (const [types, winner] of [
   // Cupid is a human head, so remove it from the living endgame first.
   g.players[3].setDead(true, 'punish');
   assert.strictEqual(g.judge(), true);
-  assert.strictEqual(g.winner, 'Friend');
-  assert.strictEqual(actor.winner, true);
-  assert.strictEqual(left.winner, true);
-  assert.strictEqual(right.winner, true);
-  assert.strictEqual(g.players[3].winner, true);
+  assert.strictEqual(g.winner, loversWin ? 'Friend' : 'DoomsdayYandere');
+  assert.strictEqual(actor.winner, !loversWin);
+  assert.strictEqual(left.winner, loversWin);
+  assert.strictEqual(right.winner, loversWin);
+  assert.strictEqual(g.players[3].winner, loversWin);
 }
 {
   const g = game(), actor = player(g, 'DoomsdayYandere'), partner = player(g, 'Human');
@@ -170,6 +197,7 @@ for (const [types, winner] of [
 {
   const g = game(), actor = player(g, 'DoomsdayYandere'), beloved = player(g, 'Human');
   assert.strictEqual(actor.flag, null);
+  assert.strictEqual(actor.getTeamDisp(), 'Friend');
   assert.strictEqual(actor.humanCount(), 1);
   assert.strictEqual(actor.werewolfCount(), 0);
   assert.strictEqual(actor.getFortuneResult(), 'human');
@@ -191,6 +219,7 @@ for (const [types, winner] of [
   assert.strictEqual(publicLogs.length, 1);
   assert.strictEqual(publicLogs[0].to, undefined);
   assert.strictEqual(publicLogs[0].comment, '愛する人を失った終末ヤンデレは、世界を滅ぼすことを決意しました。');
+  assert.strictEqual(actor.getTeamDisp(), 'DoomsdayYandere');
   assert.strictEqual(actor.humanCount(), 0);
   assert.strictEqual(actor.werewolfCount(), 1);
   assert.strictEqual(actor.getFortuneResult(), 'werewolf');
@@ -202,6 +231,7 @@ for (const [types, winner] of [
   assert.strictEqual(actor.getOpenForms(g)[0].type, 'DoomsdayYandereAttack');
   assert.strictEqual(actor.job(g, target.id), null);
   const restored = context.Player.unserialize(JSON.parse(JSON.stringify(actor.serialize())), g);
+  assert.strictEqual(restored.getTeam(), 'DoomsdayYandere');
   restored.sunset(g);
   assert.strictEqual(restored.flag.attack, target.id, 'Reload keeps selected attack');
   g.players[0] = restored;

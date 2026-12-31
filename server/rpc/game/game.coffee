@@ -2467,9 +2467,13 @@ class Game
             else if humans<=wolves && vampires==0
                 # 人狼勝利
                 team="Werewolf"
-                # 道化生存時は勝敗反転
                 aliveClowns = @players.filter((x)-> x.isJobType("DarkClown") && !x.dead).length
-                if aliveClowns >= 1
+                # 終末ヤンデレの勝利を先に判定し、人狼が生存している場合だけ道化で反転する。
+                doomsdayWin = aliveps.some (pl)=>
+                    getAllMainRoles(pl).some((role)=> role.type == "DoomsdayYandere" && role.canWinAfterAwakening(this)) && pl.isWinner(this, "DoomsdayYandere")
+                if doomsdayWin
+                    team = "DoomsdayYandere"
+                else if aliveClowns >= 1 && aliveps.some((pl)-> pl.isWerewolf())
                     team="Human"
             else if humans<=vampires && wolves==0
                 # ヴァンパイア勝利
@@ -2483,11 +2487,6 @@ class Game
                 lw=aliveps.filter((x)->x.isWerewolf())[0]
                 if lw?.getTeam() == "LoneWolf"
                     team="LoneWolf"
-
-            if team == "Werewolf"
-                doomsdayWin = aliveps.some (pl)=>
-                    getAllMainRoles(pl).some((role)=> role.type == "DoomsdayYandere" && role.canWinAfterAwakening(this)) && pl.isWinner(this, "Friend")
-                team = "Friend" if doomsdayWin
 
             if team?
                 # 妖狐判定
@@ -2654,10 +2653,10 @@ class Game
                     [@i18n.t("judge.raven"),@i18n.t("judge.short.raven")]
                 when "Devil"
                     [@i18n.t("judge.devil"),@i18n.t("judge.short.devil")]
+                when "DoomsdayYandere"
+                    [@i18n.t("judge.doomsdayYandere"),@i18n.t("judge.short.doomsdayYandere")]
                 when "Friend"
-                    if doomsdayWin
-                        [@i18n.t("judge.doomsdayYandere"),@i18n.t("judge.short.friends")]
-                    else if friends_count>1
+                    if friends_count>1
                         # みんなで勝利（珍しい）
                         [@i18n.t("judge.friendsAll"),@i18n.t("judge.short.friends")]
                     else
@@ -9990,7 +9989,8 @@ class LunaticLover extends Player
 
 class DoomsdayYandere extends Player
     type: "DoomsdayYandere"
-    team: "Friend"
+    team: "DoomsdayYandere"
+    getTeam:-> if @flag?.awakened then @team else "Friend"
     formType: FormType.required
     midnightSort: 105
     isHuman:-> !@flag?.awakened
@@ -15270,6 +15270,8 @@ class Chemical extends Complex
             myt = "Hooligan"
         else if maint=="Lorelei" || subt=="Lorelei"
             myt = "Lorelei"
+        else if maint=="DoomsdayYandere" || subt=="DoomsdayYandere"
+            myt = "DoomsdayYandere"
         else if maint=="Friend" || subt=="Friend"
             myt = "Friend"
         else if maint=="Duel" || subt=="Duel"
