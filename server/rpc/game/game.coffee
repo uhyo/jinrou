@@ -172,7 +172,7 @@ DEATH_RULES =
     nineTailedFox:       {directAttack: true, guardable: true, catRevenge: "none"}
     doomsdayYandere:     {directAttack: true, guardable: true, catRevenge: "attacker"}
     landmineAssassinate: {directAttack: true, guardable: true, foxResistant: true, catRevenge: "attacker"}
-    dog:                 {directAttack: true}
+    dog:                 {directAttack: true, catRevenge: "random"}
     gmpunish:            {catRevenge: "none"}
 
 Found =

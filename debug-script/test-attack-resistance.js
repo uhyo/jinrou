@@ -78,10 +78,28 @@ function checkInteractions() {
       assert.equal(victim.dead, true, found);
       assert.equal(source.dead || wolf.dead, false, found + ' must not trigger revenge');
     }
-    for (const found of ['dog', 'punish']) {
-      const game = room(role, 'Human');
-      game.players[0].die(game, found);
-      assert.equal(game.players[1].found, 'poison', found);
+    const game = room(role, 'Human');
+    game.players[0].die(game, 'punish');
+    assert.equal(game.players[1].found, 'poison', 'punish');
+
+    // Both the attacking dog and an unrelated survivor can be poisoned.
+    for (const dog of ['Dog', 'MadDog']) {
+      for (const draw of [0.1, 0.9]) {
+        const night = room(role, dog, 'Human');
+        const [victim, attacker, bystander] = night.players;
+        if (dog === 'Dog') attacker.setFlag(victim.id); // The owner was chosen on night one.
+        assert.equal(attacker.job(night, victim.id), null);
+        const random = Math.random;
+        try {
+          Math.random = () => draw;
+          night.midnight();
+        } finally {
+          Math.random = random;
+        }
+        assert.equal(victim.found, 'dog', dog);
+        assert.equal(attacker.found === 'poison', draw < 0.5, dog);
+        assert.equal(bystander.found === 'poison', draw >= 0.5, dog);
+      }
     }
   }
 }
