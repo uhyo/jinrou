@@ -8,11 +8,16 @@ const ss = require('socketstream');
 
 // 未捕捉例外/未処理 Promise でプロセスを落とさない（DoS 緩和）。
 // 状態不整合の可能性はあるため、必ずログに残す。
+// ただし起動完了前のエラー（DB に接続できない等）では終了し、
+// Docker の restart policy などのプロセス管理側に再起動を任せる。
+let started = false;
 process.on('uncaughtException', (err) => {
   console.error('uncaughtException', err && (err.stack || err));
+  if (!started) process.exit(1);
 });
 process.on('unhandledRejection', (reason) => {
   console.error('unhandledRejection', reason && (reason.stack || reason));
+  if (!started) process.exit(1);
 });
 
 ss.client.define('main', {
@@ -244,5 +249,9 @@ function runService(server) {
     // attach 後に prepend して、engine.io のパスでも XFF を先に正規化する。
     server.prependListener('request', sanitizeForwardedFor);
     server.prependListener('upgrade', sanitizeForwardedFor);
+    // ss.start が成功し、ポートも確保できた時点で起動完了とする。
+    server.once('listening', () => {
+      started = true;
+    });
   });
 }
