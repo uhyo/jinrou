@@ -1,11 +1,11 @@
 # Dockerfile to run jinrou in a docker container.
-FROM node:8
+FROM node:24
 MAINTAINER uhyo
 # define work directory
 WORKDIR /jinrou
 # First, install dependencies.
 COPY ./package.json ./package-lock.json ./
-RUN npm install --production
+RUN npm install --omit=dev
 # copy source files.
 COPY ./prizedata ./prizedata/
 COPY ./public ./public/
